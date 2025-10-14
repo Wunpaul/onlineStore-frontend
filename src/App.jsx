@@ -54,23 +54,18 @@ export default function App() {
   };
 
   const handleCheckout = async () => {
-    if (!customer) {
-      alert("Please log in first!");
-      return;
-    }
-    if (cartItems.length === 0) {
-      alert("Your cart is empty!");
-      return;
-    }
-    try {
-      const res = await api.post(`/api/orders/checkout/me`);
-      alert(`✅ Order placed successfully! Order ID: ${res.data.id}`);
-      fetchCart();
-    } catch (err) {
-      console.error("Checkout failed", err);
-      alert("❌ Failed to place order. Please try again.");
-    }
-  };
+  const token = localStorage.getItem("token");
+  try {
+    const res = await api.post(`/api/orders/checkout`, {}, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    alert(`✅ Order placed successfully! Order ID: ${res.data.id}`);
+    fetchCart();
+  } catch (err) {
+    console.error("Checkout failed", err);
+    alert("❌ Failed to place order. Please try again.");
+  }
+};
 
   const handleLogout = () => {
     localStorage.removeItem("token");
